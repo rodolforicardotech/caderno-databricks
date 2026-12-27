@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Caderno Databricks</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--kraft:#e6d5bb;--ponto:#3b2f22;--papel:#fbf6ec;--tinta:#1f2a44;--cinza:#5f5a52;--terra:#b4532a;--oliva:#56702d;--verm:#a3322b;--linha:#d5c3a3}
+*{box-sizing:border-box}
+body{margin:0;font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--tinta);line-height:1.5;background:var(--kraft) radial-gradient(circle,rgba(59,47,34,.45) 1.5px,transparent 2px) 0 0/22px 22px;min-height:100vh}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+.lado{position:sticky;top:20px;background:var(--tinta);color:var(--papel);border-radius:18px;padding:18px 12px}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif}
+.marca{font:800 1.35rem/1.15 'Fraunces',Georgia,serif;margin:0 8px 16px}
+.abas{display:flex;flex-direction:column;gap:4px}
+.abas button{background:none;border:0;color:var(--papel);text-align:left;padding:10px 12px;border-radius:10px;font:500 .98rem 'IBM Plex Sans',system-ui,sans-serif}
+.abas button.on{background:var(--terra);font-weight:700}
+.painel{background:var(--papel);border-radius:18px;padding:28px;box-shadow:0 8px 24px rgba(59,47,34,.18)}
+h1{font-size:1.9rem;margin:0 0 14px}h3{margin:24px 0 8px}
+button{font-family:inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #2457c5;outline-offset:2px}
+.pill{border:1.5px solid var(--tinta);border-radius:10px;background:transparent;color:var(--tinta);padding:8px 14px;font-weight:600}
+.pill.on,.pill.forte{background:var(--tinta);color:var(--papel)}
+.linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.aviso{background:#f6e2d3;border-radius:12px;padding:12px 16px;margin:12px 0;font-weight:500}
+.cinza{color:var(--cinza);font-size:.9rem}
+.num-q{font:500 .9rem 'IBM Plex Mono',monospace;color:var(--terra);margin-right:8px}
+.item{background:#fffdf8;border:1px solid var(--linha);border-radius:14px;padding:18px;margin:14px 0}
+.enun{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.08rem;font-weight:500;margin:10px 0 14px}
+.alt{display:flex;gap:10px;border:1px solid var(--linha);background:#fffdf8;border-radius:12px;padding:10px 14px;margin:8px 0;overflow-wrap:anywhere;cursor:pointer}
+.alt>b{flex:none}
+.alt.sel{border:2px solid var(--tinta);background:#eef0f6}
+.alt.certa{background:#e8efd8;border-color:var(--oliva)}.alt.errada{background:#f7dedb;border-color:var(--verm)}
+.conceito{border-top:2px dashed var(--terra);padding:10px 0 0;margin:14px 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}.conceito>b{font-family:'Fraunces',Georgia,serif;color:var(--terra)}.conceito p{margin:4px 0}
+.tag{display:inline-block;border-radius:6px;padding:3px 9px;font-size:.8rem;font-weight:600;margin:2px 6px 2px 0;background:#ece3d2}
+.tag.v{background:#e8efd8;color:#3c5219}.tag.r{background:#f7dedb;color:var(--verm)}
+summary{cursor:pointer;font-weight:600;color:var(--terra)}
+.barra{display:flex;align-items:center;gap:10px}.trilho{flex:1;height:8px;background:#e9ddc6;border-radius:9px;overflow:hidden;position:relative;min-width:40px}
+.trilho i{display:block;height:100%;background:var(--terra)}
+.trilho.meta::after{content:"";position:absolute;left:70%;top:0;bottom:0;width:3px;background:var(--tinta)}
+.placar{display:flex;gap:28px;flex-wrap:wrap;align-items:center}
+.anel{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;flex:none}
+.anel span{width:116px;height:116px;border-radius:50%;background:var(--papel);display:grid;place-items:center;font:800 2.1rem 'Fraunces',Georgia,serif}
+.contagem{display:flex;gap:24px;flex-wrap:wrap}.contagem b{display:block;font:800 2rem 'Fraunces',Georgia,serif}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.cartao{background:#fffdf8;border:1px solid var(--linha);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.cartao strong{font:800 2.2rem 'Fraunces',Georgia,serif}
+.mapa button{width:34px;height:34px;border:1px solid var(--linha);border-radius:50%;background:#fffdf8;color:var(--tinta)}
+.mapa button.ok{background:var(--tinta);color:var(--papel)}.mapa button.atual{border:3px solid var(--terra)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--linha)}
+input[type=file]{max-width:100%}label{max-width:100%}
+select,textarea,input[type=text],input[type=password]{font:inherit;padding:8px;border:1px solid #a8987c;background:#fffdf8;color:var(--tinta);border-radius:10px;max-width:100%}
+textarea{width:100%}
+.scroll{overflow-x:auto}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);gap:12px;padding:10px}.lado{position:static}.abas{flex-direction:row;flex-wrap:wrap}.painel{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="lado"><div class="marca">Caderno<br>Databricks</div><nav class="abas" id="abas" aria-label="Menu"></nav></aside>
+  <main class="painel" id="painel">Carregando…</main>
+</div>
+<script>
+const SECOES = {1:['Databricks Intelligence Platform',6],2:['Ingestão e carga de dados',21],3:['Transformação e modelagem',22],4:['Lakeflow Jobs',16],5:['CI/CD',10],6:['Troubleshooting, monitoramento e otimização',10],7:['Governança e segurança',15],0:['Sem seção',0]};
+const MOTIVOS = ['Não sabia o conceito','Confundi conceitos parecidos','Errei a sintaxe do código','Li o enunciado errado (NOT, incorrect, FAILS)','Chutei','Faltou tempo'];
+const ABAS = [['simulado','Praticar'],['nota','Resultado'],['secoes','Mapa de domínio'],['revisar','Caderno de erros'],['conceitos','Conceitos'],['evolucao','Progresso'],['importar','Adicionar questões']];
+let D = {questoes:[],tentativas:[],respostas:[],conceitos:[],escritas:[]}, conceitoId='', rascunho={}, conferido=false, aba='simulado', prova=null, filtro='todos', filtroNota='todas', relogio=null;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = (a,b) => b ? Math.round(100*a/b) : 0;
+const nomeSec = s => (SECOES[s]||SECOES[0])[0];
+const qPorId = id => D.questoes.find(q => q.id === id);
+const guardar = () => { try { prova ? localStorage.setItem('prova', JSON.stringify(prova)) : localStorage.removeItem('prova'); } catch(e){} };
+
+// O endereço e a chave ficam só neste navegador, nunca no código publicado.
+function ligacao() { try { return JSON.parse(localStorage.getItem('ligacao')); } catch(e) { return null; } }
+async function servidor(fn, ...args) {
+  const l = ligacao();
+  if (!l) throw new Error('Informe o endereço e a chave.');
+  const r = await fetch(l.url, {method:'POST', body:JSON.stringify({chave:l.chave, fn, args})});
+  const j = await r.json().catch(() => { throw new Error('O endereço não respondeu como esperado. Confira a URL e o acesso "Qualquer pessoa".'); });
+  if (!j.ok) throw new Error(j.erro);
+  return j.dados;
+}
+function telaConectar(erro) {
+  return `<h1>Conectar à planilha</h1>${erro?`<div class="aviso">${esc(erro)}</div>`:''}
+  <p>Cole o endereço do Apps Script (termina em /exec) e a sua chave.</p>
+  <div class="linha"><input type="text" id="url" aria-label="Endereço do Apps Script" placeholder="https://script.google.com/macros/s/…/exec" value="${esc((ligacao()||{}).url||'')}" style="flex:1"></div>
+  <div class="linha"><input type="password" id="chave" aria-label="Chave" placeholder="Chave" style="flex:1"></div>
+  <button class="pill forte" data-conectar>Conectar</button>`;
+}
+async function carregar() {
+  $('#painel').textContent = 'Carregando…';
+  if (!ligacao()) return $('#painel').innerHTML = telaConectar();
+  try { D = arrumar(await servidor('carregarDados')); }
+  catch(e) { return $('#painel').innerHTML = telaConectar(e.message); }
+  try { prova = JSON.parse(localStorage.getItem('prova')); if (prova) prova.enviando=false; } catch(e){}
+  desenhar();
+}
+function conectar() {
+  const url = $('#url').value.trim(), chave = $('#chave').value.trim();
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url) || !chave) return alert('Preencha o endereço (terminado em /exec) e a chave.');
+  try { localStorage.setItem('ligacao', JSON.stringify({url, chave})); } catch(e) { return alert('Este navegador não deixa salvar a conexão. Saia da janela anônima.'); }
+  carregar();
+}
+
+/* ---------- estatísticas ---------- */
+// Tira marcações <code> que vieram do arquivo de flashcards.
+function arrumar(d) { d.questoes.forEach(q => Object.keys(q).forEach(k => q[k] = String(q[k]).replace(/<\/?code>/g,''))); return d; }
+function historico() {
+  const h = {};
+  D.respostas.forEach(r => {
+    const x = h[r.id] || (h[r.id] = {vezes:0,erros:0,brancos:0,ultima:null,motivo:'',nota:''});
+    x.vezes++; x.ultima = r;
+    if (r.resultado === 'errada') x.erros++;
+    if (r.resultado === 'branco') x.brancos++;
+    if (r.motivo || r.nota) { x.motivo = r.motivo; x.nota = r.nota; }
+  });
+  return h;
+}
+const prioridade = x => x.ultima.resultado !== 'certa' || x.ultima.chute === 'sim' || x.erros >= 2;
+function porSecao(resps) {
+  return [1,2,3,4,5,6,7,0].map(s => {
+    const l = resps.filter(r => (+r.secao||0) === s);
+    const c = l.filter(r => r.resultado==='certa').length, e = l.filter(r => r.resultado==='errada').length;
+    return {s, total:l.length, certas:c, erradas:e, branco:l.length-c-e, p:pct(c,l.length)};
+  }).filter(x => x.total);
+}
+
+/* ---------- telas ---------- */
+function desenhar() {
+  $('#abas').innerHTML = ABAS.map(([k,n]) => `<button data-aba="${k}" class="${k===aba?'on':''}">${n}</button>`).join('');
+  $('#painel').innerHTML = ({simulado:telaSimulado,nota:telaNota,secoes:telaSecoes,revisar:telaRevisar,conceitos:telaConceitos,evolucao:telaEvolucao,importar:telaImportar})[aba]();
+}
+
+function telaSimulado() {
+  if (prova) return telaProva();
+  const h = historico(), erradas = D.questoes.filter(q => h[q.id] && prioridade(h[q.id])).length;
+  const porS = {}; D.questoes.forEach(q => porS[+q.secao||0] = (porS[+q.secao||0]||0)+1);
+  return `<h1>Novo simulado</h1>
+  <p class="cinza">${D.questoes.length} questões no banco. A nota de referência é 70% (marca escura nas barras).</p>
+  <div class="linha">
+    <button class="pill forte" data-iniciar="prova">Formato prova (até 45, 90 min)</button>
+    <button class="pill" data-iniciar="revisao" ${erradas?'':'disabled'}>Refazer prioridades (${erradas})</button>
+    <button class="pill" data-iniciar="novas">Só as que nunca fiz (${D.questoes.filter(q=>!h[q.id]).length})</button>
+  </div>
+  <h3>Treinar uma seção</h3>
+  <div class="linha">${Object.keys(porS).map(s => `<button class="pill" data-iniciar="sec${s}">${esc(nomeSec(s))} (${porS[s]})</button>`).join('')}</div>`;
+}
+
+const embaralhar = l => { const a=[...l]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+// Ordem das alternativas em cada tentativa. Fica fixa quando uma alternativa cita outra.
+const PRESA = /of the above|acima|anteriores|\b[A-E] (and|e|or|ou) [A-E]\b/;
+function ordemAlt(q) {
+  const l = 'ABCDE'.split('').filter(x => q[x]);
+  return l.some(x => PRESA.test(q[x])) ? l : embaralhar(l);
+}
+function sortearProva(qs, n) {
+  const resto = embaralhar(qs), sel = [];
+  [1,2,3,4,5,6,7].forEach(s => {
+    let cota = Math.round(n*SECOES[s][1]/100);
+    for (let i=0;i<resto.length && cota>0 && sel.length<n;i++) if (+resto[i].secao===s) { sel.push(resto.splice(i--,1)[0]); cota--; }
+  });
+  return embaralhar(sel.concat(resto.slice(0, n-sel.length)));
+}
+function iniciar(modo) {
+  const h = historico(); let qs, nome;
+  if (modo==='prova') { qs = sortearProva(D.questoes,45); nome='Formato prova'; }
+  else if (modo==='revisao') { qs = embaralhar(D.questoes.filter(q=>h[q.id]&&prioridade(h[q.id]))); nome='Revisão'; }
+  else if (modo==='novas') { qs = embaralhar(D.questoes.filter(q=>!h[q.id])); nome='Inéditas'; }
+  else { const s=+modo.slice(3); qs = embaralhar(D.questoes.filter(q=>(+q.secao||0)===s)); nome=nomeSec(s); }
+  if (!qs.length) return alert('Não há questões para este modo.');
+  const agora = Date.now();
+  prova = {id:'T'+agora, modo:nome, ids:qs.map(q=>q.id), i:0, marc:{}, chute:{}, ordem:Object.fromEntries(qs.map(q=>[q.id,ordemAlt(q)])), inicio:agora, fim:modo==='prova'?agora+Math.round(qs.length*120)*1000:0};
+  guardar(); desenhar();
+}
+function telaProva() {
+  prova.ids = prova.ids.filter(qPorId);
+  if (!prova.ids.length) { prova=null; guardar(); return telaSimulado(); }
+  prova.i = Math.min(prova.i, prova.ids.length-1);
+  const q = qPorId(prova.ids[prova.i]), m = prova.marc[q.id];
+  return `<div class="linha"><b>Questão ${prova.i+1} de ${prova.ids.length}</b><span class="tag">${esc(nomeSec(q.secao))}</span><span id="tempo" class="num-q">${tempo()}</span></div>
+  <div class="enun">${esc(q.enunciado)}</div>
+  ${((prova.ordem||{})[q.id]||'ABCDE'.split('')).filter(l=>q[l]).map((l,i)=>`<label class="alt ${m===l?'sel':''}"><input type="radio" name="r" value="${l}" ${m===l?'checked':''}><b>${'ABCDE'[i]}.</b><span>${esc(q[l])}</span></label>`).join('')}
+  <div class="linha"><label><input type="checkbox" id="chute" ${prova.chute[q.id]?'checked':''}> Estou chutando</label><button class="pill" data-limpar>Deixar em branco</button></div>
+  <div class="linha"><button class="pill" data-ir="${prova.i-1}" ${prova.i?'':'disabled'}>Anterior</button><button class="pill" data-ir="${prova.i+1}" ${prova.i<prova.ids.length-1?'':'disabled'}>Próxima</button><button class="pill forte" data-finalizar>Finalizar</button><button class="pill" data-cancelar>Descartar</button></div>
+  <div class="linha mapa">${prova.ids.map((id,i)=>`<button data-ir="${i}" class="${prova.marc[id]?'ok':''} ${i===prova.i?'atual':''}">${i+1}</button>`).join('')}</div>`;
+}
+function tempo() {
+  const s = Math.max(0, Math.round((prova.fim ? prova.fim-Date.now() : Date.now()-prova.inicio)/1000));
+  return (prova.fim?'Restam ':'Tempo ') + Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+}
+async function finalizar() {
+  const data = new Date().toISOString();
+  const resps = prova.ids.map(id => {
+    const q = qPorId(id), m = prova.marc[id]||'';
+    return {tentativa:prova.id, data, id, secao:q.secao, marcada:m, gabarito:q.gabarito, resultado:!m?'branco':m===q.gabarito?'certa':'errada', chute:prova.chute[id]&&m?'sim':'', motivo:'', nota:''};
+  });
+  const n = r => resps.filter(x=>x.resultado===r).length;
+  const t = {tentativa:prova.id, data, modo:prova.modo, total:resps.length, certas:n('certa'), erradas:n('errada'), branco:n('branco'), segundos:Math.round(((prova.fim?Math.min(Date.now(),prova.fim):Date.now())-prova.inicio)/1000)};
+  $('#painel').textContent = 'Salvando…';
+  try { await servidor('salvarTentativa', t, resps); }
+  catch(e) { alert('Não consegui salvar: '+e.message+'\nSuas respostas continuam aqui. Clique em Finalizar de novo.'); return desenhar(); }
+  D.tentativas.push(t); D.respostas.push(...resps);
+  prova=null; guardar(); aba='nota'; filtroNota='todas'; desenhar();
+}
+
+const vazio = '<p>Faça um simulado para ver esta tela.</p>';
+function barra(p) { return `<div class="barra"><div class="trilho meta"><i style="width:${p}%"></i></div><b>${p}%</b></div>`; }
+function telaNota() {
+  const t = D.tentativas[D.tentativas.length-1]; if (!t) return '<h1>Resultado</h1>'+vazio;
+  const p = pct(+t.certas, +t.total);
+  return `<h1>Resultado</h1><p class="cinza">${esc(t.modo)}, ${new Date(t.data).toLocaleString('pt-BR')}, ${Math.round(t.segundos/60)} min</p>
+  <div class="placar"><div class="anel" style="background:conic-gradient(var(--terra) ${p}%,#e9ddc6 0)"><span>${p}%</span></div>
+  <div class="contagem">${[['certas',t.certas],['erradas',t.erradas],['em branco',t.branco]].map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join('')}</div></div>
+  <div class="aviso">${p>=70?'Acima da referência de 70%.':'Faltam '+(Math.ceil(.7*t.total)-t.certas)+' acerto(s) para chegar a 70% neste simulado.'}</div>${correcao(t)}`;
+}
+function correcao(t) {
+  const todas = D.respostas.filter(r => r.tentativa===t.tentativa).map((r,i)=>({r, i:i+1, q:qPorId(r.id)})).filter(x=>x.q);
+  const F = {todas:['Todas',()=>true], errada:['Erradas',r=>r.resultado==='errada'], certa:['Certas',r=>r.resultado==='certa'], branco:['Em branco',r=>r.resultado==='branco']};
+  return `<h3>Correção desta tentativa</h3>
+  <p class="cinza">As alternativas aparecem aqui na ordem original, a mesma citada nas explicações, e não na ordem sorteada do simulado.</p>
+  <div class="linha">${Object.entries(F).map(([k,[n,f]])=>`<button class="pill ${k===filtroNota?'on':''}" data-nota="${k}">${n} (${todas.filter(x=>f(x.r)).length})</button>`).join('')}</div>
+  ${todas.filter(x=>F[filtroNota][1](x.r)).map(corrigida).join('') || '<p class="cinza">Nenhuma questão neste filtro.</p>'}`;
+}
+function corrigida({r,q,i}) {
+  const rotulo = {certa:'✓ Acertou', errada:'✗ Errou', branco:'Em branco'}[r.resultado];
+  return `<div class="item"><span class="num-q">${i}</span> ${esc(nomeSec(q.secao))}<div class="enun">${esc(q.enunciado)}</div>
+  <span class="tag ${r.resultado==='certa'?'v':'r'}">${rotulo}</span>${r.chute==='sim'?'<span class="tag">Chute</span>':''}
+  ${'ABCDE'.split('').filter(l=>q[l]).map(l=>`<div class="alt ${l===r.gabarito?'certa':l===r.marcada?'errada':''}"><b>${l}.</b><span>${esc(q[l])}${l===r.marcada?' <b>(sua resposta)</b>':''}${l===r.gabarito?' <b>(correta)</b>':''}</span></div>`).join('')}
+  ${comentario(q)}${r.resultado!=='certa'||r.chute==='sim'?anotacao(q.id, r.motivo, r.nota):''}</div>`;
+}
+function comentario(q) {
+  return `<div class="conceito"><b>Conceito</b>${q.conceito?`<p>${esc(q.conceito)}</p>`:''}<p>${esc(q.explicacao)}</p></div>${q.atualizacao?`<div class="aviso">${esc(q.atualizacao)}</div>`:''}`;
+}
+function anotacao(id, motivo, nota) {
+  return `<div class="linha" data-q="${esc(id)}"><select aria-label="Motivo do erro"><option value="">Por que errei?</option>${MOTIVOS.map(m=>`<option ${m===motivo?'selected':''}>${m}</option>`).join('')}</select>
+  <input type="text" aria-label="Anotação" placeholder="O que preciso lembrar" value="${esc(nota)}" style="flex:1"><button class="pill" data-motivo>Salvar</button></div>`;
+}
+function telaSecoes() {
+  const l = porSecao(D.respostas); if (!l.length) return '<h1>Mapa de domínio</h1>'+vazio;
+  const pior = [...l].sort((a,b)=>(70-b.p)*(SECOES[b.s][1])-(70-a.p)*(SECOES[a.s][1]))[0];
+  const faltam = [1,2,3,4,5,6,7].filter(s=>!l.some(x=>x.s===s));
+  return `<h1>Mapa de domínio</h1>
+  ${pior.p<70?`<div class="aviso">Comece por ${esc(nomeSec(pior.s))}: ${pior.p}% de acerto e peso ${SECOES[pior.s][1]}% na prova.</div>`:''}
+  ${faltam.length?`<p class="cinza">Ainda sem respostas: ${faltam.map(s=>esc(nomeSec(s))).join(', ')}.</p>`:''}
+  <div class="grade">${l.map(x=>`<div class="cartao"><strong>${x.p}%</strong><b>${esc(nomeSec(x.s))}</b><span class="cinza">peso ${SECOES[x.s][1]}% · ${x.certas} certas, ${x.erradas} erradas, ${x.branco} em branco</span>${barra(x.p)}</div>`).join('')}</div>`;
+}
+
+function telaRevisar() {
+  const h = historico();
+  const todos = D.questoes.filter(q => { const x=h[q.id]; return x && (x.erros || x.brancos || x.ultima.chute==='sim'); })
+    .sort((a,b)=>h[b.id].erros-h[a.id].erros || h[b.id].brancos-h[a.id].brancos);
+  if (!todos.length) return '<h1>Caderno de erros</h1>'+(D.respostas.length?'<p>Nenhum erro, branco ou chute até agora.</p>':vazio);
+  const F = {todos:['Todos',()=>true], errados:['Errados',x=>x.erros>0], branco:['Em branco',x=>x.brancos>0], prio:['Prioridade de revisão',prioridade]};
+  const porMotivo = {}; D.respostas.forEach(r => { if (r.motivo) porMotivo[r.motivo]=(porMotivo[r.motivo]||0)+1; });
+  const top = Object.entries(porMotivo).sort((a,b)=>b[1]-a[1]);
+  return `<h1>Caderno de erros</h1><p class="cinza">Ordenados pelas que você mais errou.</p>
+  ${top.length?`<div class="aviso">Por que você erra: ${top.map(([m,n])=>`${esc(m)} (${n})`).join(' · ')}</div>`:''}
+  <div class="linha">${Object.entries(F).map(([k,[n,f]])=>`<button class="pill ${k===filtro?'on':''}" data-filtro="${k}">${n} (${todos.filter(q=>f(h[q.id])).length})</button>`).join('')}</div>
+  ${todos.filter(q=>F[filtro][1](h[q.id])).map(q=>item(q,h[q.id])).join('')}`;
+}
+function item(q,x) {
+  const u = x.ultima;
+  return `<div class="item"><span class="num-q">${esc(q.id)}</span> ${esc(nomeSec(q.secao))}<div class="enun">${esc(q.enunciado)}</div>
+  <span class="tag r">Errou ${x.erros} de ${x.vezes}</span>${x.brancos?`<span class="tag">Em branco ${x.brancos}</span>`:''}<span class="tag">Última: ${u.marcada?'marcou '+esc(u.marcada):'em branco'}${u.chute==='sim'?' (chute)':''}</span>${prioridade(x)?'<span class="tag v">Prioridade</span>':''}
+  ${comentario(q)}
+  <details><summary>Ver alternativas</summary>
+  ${'ABCDE'.split('').filter(l=>q[l]).map(l=>`<div class="alt ${l===q.gabarito?'certa':l===u.marcada?'errada':''}"><b>${l}.</b><span>${esc(q[l])}</span></div>`).join('')}
+  </details>
+  ${anotacao(q.id, x.motivo, x.nota)}</div>`;
+}
+
+function telaEvolucao() {
+  if (!D.tentativas.length) return '<h1>Progresso</h1>'+vazio;
+  return `<h1>Progresso</h1><div class="scroll"><table><tr><th>Data e hora</th><th>Modo</th><th>Acertos</th><th style="width:40%">Aproveitamento</th></tr>
+  ${D.tentativas.map(t=>`<tr><td>${new Date(t.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(t.modo)}</td><td>${t.certas}/${t.total}</td><td>${barra(pct(+t.certas,+t.total))}</td></tr>`).join('')}</table></div>`;
+}
+
+/* ---------- conceitos ---------- */
+const simples = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[-_]/g,' ').replace(/\s+/g,' ');
+function conferir(c, texto) {
+  const t = simples(texto);
+  return String(c.pontos).split('\n').filter(l=>l.trim()).map(l => {
+    const [frase, termos] = l.split('::');
+    const lista = (termos||frase).split('|').map(x=>simples(x).trim()).filter(Boolean);
+    return {frase:frase.trim(), ok:lista.some(x => (' '+t).includes(' '+x))};
+  });
+}
+function telaConceitos() {
+  const l = D.conceitos || [];
+  if (!l.length) return '<h1>Conceitos</h1><p>Nenhum conceito na planilha. Rode a função configurar() no Apps Script.</p>';
+  const c = l.find(x=>x.id===conceitoId) || l[0]; conceitoId = c.id;
+  const texto = rascunho[c.id] || '';
+  const antes = (D.escritas||[]).filter(e=>e.conceito===c.id).reverse();
+  let res = '';
+  if (conferido) {
+    const p = conferir(c, texto), n = p.filter(x=>x.ok).length;
+    res = `<div class="aviso">Encontrei ${n} de ${p.length} pontos pelas palavras-chave. Isso não verifica se as frases estão certas: compare com a resposta de referência.</div>
+    ${p.map(x=>`<div class="alt ${x.ok?'certa':'errada'}"><b>${x.ok?'✓':'✗'}</b><span>${esc(x.frase)}${x.ok?'':' <b>(não encontrei no seu texto)</b>'}</span></div>`).join('')}
+    <div class="conceito"><b>Resposta de referência</b><p>${esc(c.resumo)}</p>${c.atencao?`<p>${esc(c.atencao)}</p>`:''}</div>`;
+  }
+  return `<h1>Conceitos</h1><p class="cinza">Escolha um tema e explique com suas palavras, sem consultar.</p>
+  <div class="linha">${l.map(x=>`<button class="pill ${x.id===c.id?'on':''}" data-conceito="${esc(x.id)}">${esc(x.nome)}</button>`).join('')}</div>
+  <textarea id="escrita" rows="8" aria-label="Sua explicação de ${esc(c.nome)}" placeholder="O que é, para que serve, como funciona e quando usar…">${esc(texto)}</textarea>
+  <div class="linha"><button class="pill forte" data-conferir>Conferir</button><span id="msgc"></span></div>${res}
+  ${antes.length?`<details><summary>Minhas tentativas anteriores (${antes.length})</summary>${antes.map(e=>`<div class="item"><span class="cinza">${new Date(e.data).toLocaleString('pt-BR')} · ${esc(e.cobertos)} de ${esc(e.total)} pontos</span><div class="enun">${esc(e.texto)}</div></div>`).join('')}</details>`:''}`;
+}
+async function conferirEscrita() {
+  const c = D.conceitos.find(x=>x.id===conceitoId), texto = (rascunho[c.id]||'').trim();
+  if (!texto) return $('#msgc').textContent = 'Escreva sua explicação primeiro.';
+  const p = conferir(c, texto);
+  const e = {data:new Date().toISOString(), conceito:c.id, texto, cobertos:p.filter(x=>x.ok).length, total:p.length};
+  conferido = true; desenhar();
+  try { await servidor('salvarEscrita', e); (D.escritas = D.escritas||[]).push(e); desenhar(); }
+  catch(err) { $('#msgc').textContent = 'Não consegui salvar: '+err.message; }
+}
+
+/* ---------- importação ---------- */
+function telaImportar() {
+  return `<h1>Importar questões</h1>
+  <p>Envie um CSV em um destes formatos:</p>
+  <p class="cinza">1) Colunas: id, secao (1 a 7), enunciado, A, B, C, D, E, gabarito, explicacao, atualizacao, conceito (opcional).<br>2) Seu formato de flashcards Anki: frente, verso, etiqueta.</p>
+  <div class="linha"><label>Seção para linhas sem seção: <select id="secPadrao">${[0,1,2,3,4,5,6,7].map(s=>`<option value="${s}">${s} · ${esc(nomeSec(s))}</option>`).join('')}</select></label></div>
+  <div class="linha"><input type="file" id="arq" accept=".csv,.tsv,.txt"></div>
+  <textarea id="txt" rows="8" aria-label="Conteúdo do CSV" placeholder="…ou cole o conteúdo aqui"></textarea>
+  <div class="linha"><button class="pill forte" data-importar>Importar</button><span id="msg"></span></div>`;
+}
+function lerCSV(t) {
+  t = t.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+  const prim = t.split('\n')[0], sep = prim.includes('\t') ? '\t' : /^id;/i.test(prim) ? ';' : ',';
+  const linhas=[]; let l=[], c='', aspas=false;
+  for (let i=0;i<t.length;i++) {
+    const ch=t[i];
+    if (aspas) { if (ch==='"') { if (t[i+1]==='"') { c+='"'; i++; } else aspas=false; } else c+=ch; }
+    else if (ch==='"' && c==='') aspas=true;
+    else if (ch===sep) { l.push(c); c=''; }
+    else if (ch==='\n') { l.push(c); linhas.push(l); l=[]; c=''; }
+    else c+=ch;
+  }
+  if (c!=='' || l.length) { l.push(c); linhas.push(l); }
+  return linhas.filter(x => x.some(v=>v.trim()));
+}
+const limpar = s => { const a=document.createElement('textarea'); a.innerHTML=String(s).replace(/<br\s*\/?>/gi,'\n').replace(/<\/?(b|i|code)>/gi,''); return a.value.trim(); };
+function paraQuestoes(linhas, secPadrao) {
+  const ok=[], ruins=[];
+  const estruturado = linhas.length && linhas[0].map(x=>x.trim().toLowerCase()).includes('enunciado');
+  const cab = estruturado ? linhas[0].map(x=>x.trim()) : null;
+  linhas.slice(estruturado?1:0).forEach((l,i) => {
+    let q = {};
+    if (estruturado) {
+      cab.forEach((c,j) => { const k = /^[a-e]$/i.test(c) ? c.toUpperCase() : c.toLowerCase(); q[k]=(l[j]||'').trim(); });
+      q.gabarito = (q.gabarito||'').toUpperCase();
+    } else {
+      const f = limpar(l[0]||'').replace(/^Q\d+\.\s*/,''), v = limpar(l[1]||'');
+      const p = f.split(/^([A-E])\. /m);
+      q.enunciado = p[0].trim();
+      for (let j=1;j<p.length;j+=2) q[p[j]] = p[j+1].trim();
+      q.gabarito = (v.match(/^([A-E])\./)||[])[1] || '';
+      const e = v.split('Contexto / Por quê:')[1];
+      q.explicacao = (e || v).trim();
+    }
+    if (!+q.secao) q.secao = secPadrao === '0' ? '' : secPadrao;
+    q.enunciado && q.A && q.B && /^[A-E]$/.test(q.gabarito) && q[q.gabarito] ? ok.push(q) : ruins.push(i+1+(estruturado?1:0));
+  });
+  return {ok, ruins};
+}
+async function importar() {
+  const msg=$('#msg'), {ok,ruins} = paraQuestoes(lerCSV($('#txt').value), $('#secPadrao').value);
+  if (!ok.length) return msg.textContent = 'Nenhuma questão válida encontrada.';
+  msg.textContent = 'Importando…';
+  try {
+    const r = await servidor('importarQuestoes', ok);
+    D = arrumar(await servidor('carregarDados') || D);
+    msg.textContent = `${r.novas} novas, ${r.atualizadas} atualizadas.` + (ruins.length?` Ignoradas (linhas): ${ruins.join(', ')}.`:'');
+  } catch(e) { msg.textContent = 'Erro: '+e.message; }
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.conectar !== undefined) conectar();
+  else if (d.aba && ligacao()) { aba=d.aba; desenhar(); }
+  else if (d.iniciar) iniciar(d.iniciar);
+  else if (d.ir !== undefined) { prova.i=+d.ir; guardar(); desenhar(); }
+  else if (d.limpar !== undefined) { const id=prova.ids[prova.i]; delete prova.marc[id]; delete prova.chute[id]; guardar(); desenhar(); }
+  else if (d.finalizar !== undefined) { const f=prova.ids.length-Object.keys(prova.marc).length; if (!f || confirm(`${f} questão(ões) em branco. Finalizar mesmo assim?`)) finalizar(); }
+  else if (d.cancelar !== undefined) { if (confirm('Descartar este simulado?')) { prova=null; guardar(); desenhar(); } }
+  else if (d.conceito) { conceitoId=d.conceito; conferido=false; desenhar(); }
+  else if (d.conferir !== undefined) conferirEscrita();
+  else if (d.nota) { filtroNota=d.nota; desenhar(); }
+  else if (d.filtro) { filtro=d.filtro; desenhar(); }
+  else if (d.importar !== undefined) importar();
+  else if (d.motivo !== undefined) {
+    const box=b.parentElement, id=box.dataset.q, r=historico()[id].ultima;
+    const motivo=box.querySelector('select').value, nota=box.querySelector('input').value;
+    b.textContent='Salvando…';
+    try { await servidor('salvarMotivo', r.tentativa, id, motivo, nota); r.motivo=motivo; r.nota=nota; b.textContent='Salvo'; }
+    catch(e) { b.textContent='Salvar'; alert(e.message); }
+  }
+});
+document.addEventListener('input', ev => { if (ev.target.id==='escrita') rascunho[conceitoId]=ev.target.value; });
+document.addEventListener('change', ev => {
+  const e=ev.target;
+  if (e.name==='r') { prova.marc[prova.ids[prova.i]]=e.value; guardar(); desenhar(); }
+  else if (e.id==='chute') { prova.chute[prova.ids[prova.i]]=e.checked; guardar(); }
+  else if (e.id==='arq' && e.files[0]) e.files[0].text().then(t => $('#txt').value=t);
+});
+setInterval(() => {
+  if (!prova) return;
+  if ($('#tempo')) $('#tempo').textContent = tempo();
+  if (prova.fim && Date.now()>=prova.fim && !prova.enviando) { prova.enviando=true; finalizar().finally(()=>{ if (prova) prova.fim=0, prova.enviando=false; }); }
+}, 1000);
+
+carregar();
+</script>
+</body>
+</html>
