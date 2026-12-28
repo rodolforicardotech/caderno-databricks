@@ -67,14 +67,14 @@ const SECOES = {1:['Databricks Intelligence Platform',6],2:['Ingestão e carga d
 const MOTIVOS = ['Não sabia o conceito','Confundi conceitos parecidos','Errei a sintaxe do código','Li o enunciado errado (NOT, incorrect, FAILS)','Chutei','Faltou tempo'];
 const ABAS = [['simulado','Praticar'],['nota','Resultado'],['secoes','Mapa de domínio'],['revisar','Caderno de erros'],['conceitos','Conceitos'],['evolucao','Progresso'],['importar','Adicionar questões']];
 let D = {questoes:[],tentativas:[],respostas:[],conceitos:[],escritas:[]}, conceitoId='', rascunho={}, conferido=false, aba='simulado', prova=null, filtro='todos', filtroNota='todas', relogio=null;
-
+ 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct = (a,b) => b ? Math.round(100*a/b) : 0;
 const nomeSec = s => (SECOES[s]||SECOES[0])[0];
 const qPorId = id => D.questoes.find(q => q.id === id);
 const guardar = () => { try { prova ? localStorage.setItem('prova', JSON.stringify(prova)) : localStorage.removeItem('prova'); } catch(e){} };
-
+ 
 // O endereço e a chave ficam só neste navegador, nunca no código publicado.
 function ligacao() { try { return JSON.parse(localStorage.getItem('ligacao')); } catch(e) { return null; } }
 async function servidor(fn, ...args) {
@@ -106,7 +106,7 @@ function conectar() {
   try { localStorage.setItem('ligacao', JSON.stringify({url, chave})); } catch(e) { return alert('Este navegador não deixa salvar a conexão. Saia da janela anônima.'); }
   carregar();
 }
-
+ 
 /* ---------- estatísticas ---------- */
 // Tira marcações <code> que vieram do arquivo de flashcards.
 function arrumar(d) { d.questoes.forEach(q => Object.keys(q).forEach(k => q[k] = String(q[k]).replace(/<\/?code>/g,''))); return d; }
@@ -129,13 +129,13 @@ function porSecao(resps) {
     return {s, total:l.length, certas:c, erradas:e, branco:l.length-c-e, p:pct(c,l.length)};
   }).filter(x => x.total);
 }
-
+ 
 /* ---------- telas ---------- */
 function desenhar() {
   $('#abas').innerHTML = ABAS.map(([k,n]) => `<button data-aba="${k}" class="${k===aba?'on':''}">${n}</button>`).join('');
   $('#painel').innerHTML = ({simulado:telaSimulado,nota:telaNota,secoes:telaSecoes,revisar:telaRevisar,conceitos:telaConceitos,evolucao:telaEvolucao,importar:telaImportar})[aba]();
 }
-
+ 
 function telaSimulado() {
   if (prova) return telaProva();
   const h = historico(), erradas = D.questoes.filter(q => h[q.id] && prioridade(h[q.id])).length;
@@ -150,7 +150,7 @@ function telaSimulado() {
   <h3>Treinar uma seção</h3>
   <div class="linha">${Object.keys(porS).map(s => `<button class="pill" data-iniciar="sec${s}">${esc(nomeSec(s))} (${porS[s]})</button>`).join('')}</div>`;
 }
-
+ 
 const embaralhar = l => { const a=[...l]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
 // Ordem das alternativas em cada tentativa. Fica fixa quando uma alternativa cita outra.
 const PRESA = /of the above|acima|anteriores|\b[A-E] (and|e|or|ou) [A-E]\b/;
@@ -207,7 +207,7 @@ async function finalizar() {
   D.tentativas.push(t); D.respostas.push(...resps);
   prova=null; guardar(); aba='nota'; filtroNota='todas'; desenhar();
 }
-
+ 
 const vazio = '<p>Faça um simulado para ver esta tela.</p>';
 function barra(p) { return `<div class="barra"><div class="trilho meta"><i style="width:${p}%"></i></div><b>${p}%</b></div>`; }
 function telaNota() {
@@ -249,7 +249,7 @@ function telaSecoes() {
   ${faltam.length?`<p class="cinza">Ainda sem respostas: ${faltam.map(s=>esc(nomeSec(s))).join(', ')}.</p>`:''}
   <div class="grade">${l.map(x=>`<div class="cartao"><strong>${x.p}%</strong><b>${esc(nomeSec(x.s))}</b><span class="cinza">peso ${SECOES[x.s][1]}% · ${x.certas} certas, ${x.erradas} erradas, ${x.branco} em branco</span>${barra(x.p)}</div>`).join('')}</div>`;
 }
-
+ 
 function telaRevisar() {
   const h = historico();
   const todos = D.questoes.filter(q => { const x=h[q.id]; return x && (x.erros || x.brancos || x.ultima.chute==='sim'); })
@@ -273,13 +273,13 @@ function item(q,x) {
   </details>
   ${anotacao(q.id, x.motivo, x.nota)}</div>`;
 }
-
+ 
 function telaEvolucao() {
   if (!D.tentativas.length) return '<h1>Progresso</h1>'+vazio;
   return `<h1>Progresso</h1><div class="scroll"><table><tr><th>Data e hora</th><th>Modo</th><th>Acertos</th><th style="width:40%">Aproveitamento</th></tr>
   ${D.tentativas.map(t=>`<tr><td>${new Date(t.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(t.modo)}</td><td>${t.certas}/${t.total}</td><td>${barra(pct(+t.certas,+t.total))}</td></tr>`).join('')}</table></div>`;
 }
-
+ 
 /* ---------- conceitos ---------- */
 const simples = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[-_]/g,' ').replace(/\s+/g,' ');
 function conferir(c, texto) {
@@ -289,6 +289,11 @@ function conferir(c, texto) {
     const lista = (termos||frase).split('|').map(x=>simples(x).trim()).filter(Boolean);
     return {frase:frase.trim(), ok:lista.some(x => (' '+t).includes(' '+x))};
   });
+}
+// Lê a coluna "conceito_simplificado" da planilha, mesmo com maiúsculas ou espaços no título.
+function simplificado(c) {
+  const k = Object.keys(c).find(k => k.trim().toLowerCase().replace(/\s+/g,'_') === 'conceito_simplificado');
+  return k ? c[k] : '';
 }
 function telaConceitos() {
   const l = D.conceitos || [];
@@ -301,6 +306,7 @@ function telaConceitos() {
     const p = conferir(c, texto), n = p.filter(x=>x.ok).length;
     res = `<div class="aviso">Encontrei ${n} de ${p.length} pontos pelas palavras-chave. Isso não verifica se as frases estão certas: compare com a resposta de referência.</div>
     ${p.map(x=>`<div class="alt ${x.ok?'certa':'errada'}"><b>${x.ok?'✓':'✗'}</b><span>${esc(x.frase)}${x.ok?'':' <b>(não encontrei no seu texto)</b>'}</span></div>`).join('')}
+    ${simplificado(c)?`<div class="conceito"><b>Conceito simplificado</b><p>${esc(simplificado(c))}</p></div>`:''}
     <div class="conceito"><b>Resposta de referência</b><p>${esc(c.resumo)}</p>${c.atencao?`<p>${esc(c.atencao)}</p>`:''}</div>`;
   }
   return `<h1>Conceitos</h1><p class="cinza">Escolha um tema e explique com suas palavras, sem consultar.</p>
@@ -318,7 +324,7 @@ async function conferirEscrita() {
   try { await servidor('salvarEscrita', e); (D.escritas = D.escritas||[]).push(e); desenhar(); }
   catch(err) { $('#msgc').textContent = 'Não consegui salvar: '+err.message; }
 }
-
+ 
 /* ---------- importação ---------- */
 function telaImportar() {
   return `<h1>Importar questões</h1>
@@ -378,7 +384,7 @@ async function importar() {
     msg.textContent = `${r.novas} novas, ${r.atualizadas} atualizadas.` + (ruins.length?` Ignoradas (linhas): ${ruins.join(', ')}.`:'');
   } catch(e) { msg.textContent = 'Erro: '+e.message; }
 }
-
+ 
 /* ---------- eventos ---------- */
 document.addEventListener('click', async ev => {
   const b = ev.target.closest('button'); if (!b) return;
@@ -415,8 +421,9 @@ setInterval(() => {
   if ($('#tempo')) $('#tempo').textContent = tempo();
   if (prova.fim && Date.now()>=prova.fim && !prova.enviando) { prova.enviando=true; finalizar().finally(()=>{ if (prova) prova.fim=0, prova.enviando=false; }); }
 }, 1000);
-
+ 
 carregar();
 </script>
 </body>
 </html>
+ 
